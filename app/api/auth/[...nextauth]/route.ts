@@ -1,2 +1,5 @@
 import {handlers} from "@/auth";
-export {handlers as GET, handlers as POST};
+
+export const GET = handlers.GET;
+
+export const POST = handlers.POST;
