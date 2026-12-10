@@ -18,6 +18,7 @@ export default function LoginPage() {
             >
                 <h1 className="text-4xl">Login</h1>
                 <LoginForm />
+                <p className="text-lg text-gray-700">Don't have an account? <a href="/signup" className="text-blue-500 hover:underline">Sign up</a></p>
                 <div className="border-t-5 border-blue-400 h-full flex flex-col gap-10 pt-10 w-full items-center">
                     <div>
                         <SignInButton provider="google" />

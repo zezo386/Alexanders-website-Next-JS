@@ -35,8 +35,28 @@ model User {
     emailVerified DateTime? @map("email_verified")
     password String?
     image String?
+    reviewed Boolean @default(false)
+    oauthed Boolean @default(true)
+    role String @default("member")
+    college String? @map("college")
+    academic_year Int?
+    department String? @map("department")
+    national_ID String?
+    whatsapp_number String?
 
     accounts Account[]
 
     @@map("users")
+    @@index([college], name: "college_index")
+    @@index([department], name: "department_index")
+}
+
+model college {
+    id Int @id @default(autoincrement())
+    name String @unique
+}
+
+model department {
+    id Int @id @default(autoincrement())
+    name String @unique
 }
