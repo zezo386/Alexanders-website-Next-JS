@@ -45,6 +45,7 @@ model User {
     whatsapp_number String?
 
     accounts Account[]
+    attends attend[]
 
     @@map("users")
     @@index([college], name: "college_index")
@@ -59,4 +60,23 @@ model college {
 model department {
     id Int @id @default(autoincrement())
     name String @unique
+}
+
+model event {
+    id Int @id @default(autoincrement())
+    name String
+    date DateTime
+
+    attends attend[]
+}
+
+model attend {
+    eventId Int @map("event_id")
+    userId String @map("user_id")
+    time DateTime @default(now())
+
+    event event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@id ([eventId, userId])
 }
