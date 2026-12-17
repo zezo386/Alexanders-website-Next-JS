@@ -1,36 +1,250 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Alexanders website
 
-## Getting Started
+a website made for Alexanders which is the official civil work community of Alexanderia university
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+this project is made using Next-JS and prisma
+
+## Project Structure
+
+```text
+├── .gitignore # removes .env and prisma migrations, etc
+├── app # contains the web app
+|  ├── api # contains all apis
+|  |  ├── attendance
+|  |  |  └── route.ts # creates and updates user attendance
+|  |  ├── auth # manages auth
+|  |  |  ├── login # its just a login, what do you excepect
+|  |  |  ├── signup # just a normal signup with alot of data to fill
+|  |  |  └── [...nextauth] # manages oauth with google and github
+|  |  └── events # returns all events to view
+|  ├── dashboard 
+|  |  ├── action.ts # generates the user qrcode, gets the user role, and checks if he is reviewed yet
+|  |  ├── admin # an admin page
+|  |  |  ├── attendanceScanner # a page to scan users qrcodes to record their attendance
+|  |  |  |  ├── action.ts # gets the events
+|  |  |  |  ├── page.tsx
+|  |  |  |  └── _components 
+|  |  |  |     └── scanner.tsx # the actual scanner
+|  |  |  └── page.tsx
+|  |  ├── layout.tsx # a new layout to change the navbar
+|  |  ├── page.tsx
+|  |  └── _components
+|  |     └── VirtualID.tsx # the virtual id with the qrcode
+|  ├── globals.css # some styling with fashion
+|  ├── layout.tsx # a basic layout for all pages
+|  ├── login # just a login page
+|  |  ├── page.tsx
+|  |  └── _components
+|  |     ├── LoginForm.tsx # a form to login using username and password
+|  |     └── SignInButton.tsx # login buttons for oauth
+|  ├── not-found.tsx # a page for anything you misspelled
+|  ├── page.tsx
+|  └── signup # a normal sign up page
+|     ├── action.ts # checks if the user used oauth or not
+|     ├── page.tsx
+|     └── _components
+|        └── SignUpForm.tsx # the form for signing up 
+├── auth.ts # the name is explanatory
+├── components
+|  └── Navbar.tsx # a navbar template
+├── lib # just all the libs i will use
+|  └── prisma.ts # a lib for prisma
+├── prisma
+|  ├── schema.prisma # a schema for the prisma orm
+├── public
+|  └── Alexander the great.webp # an image of alexander the great
+└──  README.md # you are looking at it rn
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+generated using the tree command
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```shell
+npx tree-cli -a -l 10 --ignore "node_modules,.git,.next,generated,migrations,.env"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## APIs
 
-## Learn More
+### API refrence
 
-To learn more about Next.js, take a look at the following resources:
+base URL for local host: `http://localhost:3000/api`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Authentication
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+this project uses jwt tokens instead of database sessions
 
-## Deploy on Vercel
+Protected routes require a Bearer token in the `Authorization` header:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```http
+Authorization: Bearer <your_token>
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Endpoints Overview
+
+| Method | Endpoint | Description | requires auth | requires admin |
+| :--- | :--- | :--- | :--- | :---|
+| POST | /auth/login | logs you in and gives you a token | no | no |
+| POST | /auth/signup | signs up the user and fills in his data | no | no |
+| PATCH | /auth/signup | fills in data for oauth users | no | no |
+|GET | /events | gets all events | no | no |
+| POST | /attendance | records attendance | yes | yes |
+| GET | /attendance | gets attendance sheet | yes | yes |
+
+### Login
+
+logs you in and stores the jwt token into your browser cookies
+
+* **URL:** POST api/auth/login
+
+* **Query Parameters:**
+
+|Parameter| Type | Required | description|
+| :--- | :--- | :--- | :--- |
+| email | String | yes | bro its just your email|
+| password | String | yes | just enter your password here|
+
+* **Request Body:**
+
+```json
+{
+    "email": "your email",
+    "password": "your password"
+}
+```
+
+* **Successful Response 200**
+
+```json
+{
+    "message": "congrats your now logged in"
+}
+```
+
+* **Error Response 400**
+
+```json
+{
+    "error": "either invalid input or invalid json"
+}
+```
+
+* **Error Response 401**
+
+```json
+{
+    "error": "invalid credentails"
+}
+```
+
+### Signup
+
+signs you up and and fills the missing columns if you are oauthed
+
+* **URL:** POST api/auth/signup
+
+* **Query Parameters:**
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| name | String | yes | your full name |
+| email | String | yes | your email |
+| password | String | yes | your password|
+| college | String | yes | your college name |
+| academic year | int | yes | your academic year in college |
+| national id | String | yes | your goverment national id number |
+| whatsapp number | String | yes | your phone number that has whatsapp on it|
+| department | String | yes | the department you want to join |
+
+* **Request Body normal Signup**
+
+```json
+{
+    "name": "your full name",
+    "email": "your email",
+    "password": "a strong password",
+    "college" : "the college you are in",
+    "academic_year" : 1,
+    "national_ID" : "your national id number (not gonna reveal mine)",
+    "whatsapp number": "your phone number with whatsapp",
+    "department": "the departmen you wanna join (Choose programming please)"
+}
+```
+
+* **Successful Response 201**
+
+```json
+{
+    "message":"user created",
+    "user": {
+        "id":"the user uuid",
+        "email": "the user email",
+        "image": "the user image (if oauthed)",
+        "name": "the user full name"
+    }
+}
+```
+
+then redirects you to the dashboard
+
+* **Error Response 400**
+
+```json
+{
+    "error":"invalid input or invalid json or the user already exists"
+}
+```
+
+### Oauth Signup
+
+* **URL:** PATCH /api/auth/signup
+
+* **Query Parameters**
+
+| Parameter| Type | required | description |
+| :--- | :---| :--- | :--- |
+| name | String | yes | your full name |
+| email | String | yes | your email |
+| college | String | yes | your college name |
+| academic year | int | yes | your academic year in college |
+| national id | String | yes | your goverment national id number |
+| whatsapp number | String | yes | your phone number that has whatsapp on it|
+| department | String | yes | the department you want to join |
+
+* **Request Body Json**
+
+```json
+{
+    "name": "your full name",
+    "email": "your email",
+    "college" : "the college you are in",
+    "academic_year" : 3,
+    "national_ID" : "your national id number (not gonna reveal mine)",
+    "whatsapp number": "your phone number with whatsapp",
+    "department": "the departmen you wanna join (Choose programming please)"
+}
+```
+
+* **sucessful Response 200**
+
+```json
+{
+    "message":"user updated",
+    "user": {
+        "id":"the user uuid",
+        "email": "the user email",
+        "image": "the user image",
+        "name": "the user full name"
+    }
+}
+```
+
+then redirects to the dashboard
+
+* **Error Response 400**
+
+```json
+{
+    "error":"either invalid json or invalid input or the user is not oauthed"
+}
+```
