@@ -71,12 +71,12 @@ model event {
 }
 
 model attend {
+    id Int @id @unique @default(autoincrement())
     eventId Int @map("event_id")
     userId String @map("user_id")
-    time DateTime @default(now())
+    enterTime DateTime @default(now())
+    leaveTime DateTime?
 
     event event @relation(fields: [eventId], references: [id], onDelete: Cascade)
     user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-    @@id ([eventId, userId])
 }
