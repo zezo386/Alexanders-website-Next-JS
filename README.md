@@ -95,7 +95,7 @@ Authorization: Bearer <your_token>
 
 logs you in and stores the jwt token into your browser cookies
 
-* **URL:** POST api/auth/login
+* **URL:** POST api/auth/login/
 
 * **Query Parameters:**
 
@@ -141,7 +141,7 @@ logs you in and stores the jwt token into your browser cookies
 
 signs you up and and fills the missing columns if you are oauthed
 
-* **URL:** POST api/auth/signup
+* **URL:** POST api/auth/signup/
 
 * **Query Parameters:**
 
@@ -197,7 +197,7 @@ then redirects you to the dashboard
 
 ### Oauth Signup
 
-* **URL:** PATCH /api/auth/signup
+* **URL:** PATCH /api/auth/signup/
 
 * **Query Parameters**
 
@@ -246,5 +246,99 @@ then redirects to the dashboard
 ```json
 {
     "error":"either invalid json or invalid input or the user is not oauthed"
+}
+```
+
+### Events
+
+* **URL:** GET /api/events/
+
+* **QUERY PARAMETERS**
+
+this doesnt take any parameters :)
+
+* **Request Body JSON**
+
+```json
+{
+
+}
+```
+
+its just empty what do you excepect?
+
+* **Sucessful Response 200**
+
+```json
+{
+    [
+        {
+            "id": 12,
+            "name": "very fun new year party",
+            "date": "2027/01/01"
+        }
+    ]
+}
+```
+
+### New Event
+
+* **URL:** POST /api/events/
+
+* **Query parameters:**
+
+|parameters | type | required | description |
+| :--- | :--- | :--- | :--- |
+| name | string | yes | the name of the new event (must be unique)|
+| date | string | yes | the date of the event |
+| adminID | string | yes | the id of the user to check his role |
+
+* **Request Body JSON:**
+
+```json
+{
+    "name": "a cool session about programming",
+    "date": "2027/02/16",
+    "adminID": "your user id and you must be an admin"
+}
+```
+
+* **Sucessful Response 201:**
+
+```json
+{
+    "message":"new event added sucessfully"
+}
+```
+
+* **Error Response 400**
+
+```json
+{
+    "error": "invalid json or invalid request"
+}
+```
+
+* **Error Response 401**
+
+```json
+{
+    "error": "user is not found (why didnt you login?)"
+}
+```
+
+* **Error Response 403**
+
+```json
+{
+    "error": "user is not an admin (dont play dumb)"
+}
+```
+
+* **Error Response 409:**
+
+```json
+{
+    "error": "an event with the same name has already been created"
 }
 ```

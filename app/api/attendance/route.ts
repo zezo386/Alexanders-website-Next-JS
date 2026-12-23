@@ -18,8 +18,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
 
-    console.log(body);
-    
     const parsedBody = await AttendanceSchema.safeParse(body);
 
     if (!parsedBody.success) {
@@ -82,4 +80,29 @@ export async function POST(req: NextRequest) {
     })
 
     return NextResponse.json({ message: `Attendance recorded successfully for user ${user.name}` }, { status: 200 });
+}
+
+export async function GET(req: NextRequest){
+    const users = await prisma.user.findMany();
+    const events = await prisma.event.findMany();
+    var eventNames = [];
+
+    for (let event of events){
+        eventNames.push(event.name);
+    }
+
+    var result = [["user",...eventNames]];
+
+    for (let user of users){
+        var row = [user.name!];
+        for (let event of events){
+            let attended = await prisma.attend.findFirst({
+                where: { userId: user.id, eventId: event.id}
+            });
+            row.push(attended? "x":" ");
+        }
+        result.push(row);
+    }
+
+    return NextResponse.json({attendance: result}, {status: 200});
 }
