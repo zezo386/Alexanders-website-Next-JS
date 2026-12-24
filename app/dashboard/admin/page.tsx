@@ -1,7 +1,9 @@
 import AddEventForm from "./_components/AddEventForm";
+import UsersList from "./_components/UsersList";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { getRole } from "../action";
+import Link from "next/link";
 
 export default async function AdminDashboard(){
 
@@ -20,11 +22,25 @@ export default async function AdminDashboard(){
     }
 
     return (
-        <div className="flex flex-col gap-8 items-center">
-            <h1 className="text-3xl">
-                Create Event
-            </h1>
-            <AddEventForm userID={user.id!}/>
+        <div className="grid grid-cols-3 gap-8 items-center">
+            <div className="items-center">
+                <h1 className="text-2xl">
+                    Create Event
+                </h1>
+                <AddEventForm userID={user.id!}/>
+            </div>
+            <div className="items-center">
+                <h1 className="text-2xl">
+                    Users list
+                </h1>
+                <UsersList />
+            </div>
+            <div>
+                <h1 className="text-2xl">
+                    Attendance Scanner
+                </h1>
+                <Link href="/dashboard/admin/attendanceScanner">Scan here</Link>
+            </div>
         </div>
     )
 }
