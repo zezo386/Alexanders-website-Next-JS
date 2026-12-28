@@ -1,7 +1,6 @@
-import { getUsers } from "../action";
+"use client";
 
-export default async function UsersList(){
-    const users = await getUsers();
+export default function UsersList({ users }: {users: any}){
 
     return (
         <div className="y-overflow-auto">
@@ -14,8 +13,8 @@ export default async function UsersList(){
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
-                    {users.map((user)=>(
-                        <tr>
+                    {users.map((user: any)=>(
+                        <tr key={user.id}>
                             <td>{user.name}</td>
                             <td>{user.role}</td>
                             <td>{user.department}</td>

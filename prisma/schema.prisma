@@ -9,7 +9,7 @@ datasource db {
 
 model Account {
     id String @id @default(uuid())
-    userId String @unique @map("user_id")
+    userId String @map("user_id")
     type String
     provider String
     providerAccountId String @map("provider_account_id")
@@ -36,6 +36,7 @@ model User {
     password String?
     image String?
     reviewed Boolean @default(false)
+    reviewDate DateTime? 
     oauthed Boolean @default(true)
     role String @default("member")
     college String? @map("college")
