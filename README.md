@@ -84,58 +84,12 @@ Authorization: Bearer <your_token>
 
 | Method | Endpoint | Description | requires auth | requires admin |
 | :--- | :--- | :--- | :--- | :---|
-| POST | /auth/login | logs you in and gives you a token | no | no |
 | POST | /auth/signup | signs up the user and fills in his data | no | no |
 | PATCH | /auth/signup | fills in data for oauth users | no | no |
 |GET | /events | gets all events | no | no |
+| POST | /events | creates a new event | yes | yes|
 | POST | /attendance | records attendance | yes | yes |
 | GET | /attendance | gets attendance sheet | yes | yes |
-
-### Login
-
-logs you in and stores the jwt token into your browser cookies
-
-* **URL:** POST api/auth/login/
-
-* **Query Parameters:**
-
-|Parameter| Type | Required | description|
-| :--- | :--- | :--- | :--- |
-| email | String | yes | bro its just your email|
-| password | String | yes | just enter your password here|
-
-* **Request Body:**
-
-```json
-{
-    "email": "your email",
-    "password": "your password"
-}
-```
-
-* **Successful Response 200**
-
-```json
-{
-    "message": "congrats your now logged in"
-}
-```
-
-* **Error Response 400**
-
-```json
-{
-    "error": "either invalid input or invalid json"
-}
-```
-
-* **Error Response 401**
-
-```json
-{
-    "error": "invalid credentails"
-}
-```
 
 ### Signup
 

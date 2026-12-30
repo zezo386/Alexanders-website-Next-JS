@@ -2,7 +2,7 @@ export const instant = false;
 
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
-import { checkVerified, generateQRCode, getRole } from "./action";
+import { checkVerified, generateQRCode, getRole, checkMissingSignup } from "./action";
 import VirtualId from "./_components/VirtualID";
 
 export default async function DashboardPage() {
@@ -13,6 +13,12 @@ export default async function DashboardPage() {
   }
 
   const { user } = session;
+
+  const needSignup = await checkMissingSignup(user);
+
+  if (needSignup){
+    redirect("/signup")
+  }
 
   const verified = await checkVerified(user);
 

@@ -33,3 +33,20 @@ export async function generateQRCode(user: any) {
         return null;
     }
 }
+
+export async function checkMissingSignup(user: any){
+    const data = await prisma.user.findUnique({
+        where: { id: user.id},
+        select: {
+            whatsapp_number: true,
+            national_ID: true,
+            name: true,
+            department: true,
+        }
+    });
+
+    if (!data){
+        return false;
+    }
+    return Object.values(data).includes(null);
+}

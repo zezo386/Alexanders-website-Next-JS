@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { useState } from "react";
+import { Login } from "../action";
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");
@@ -8,22 +10,9 @@ export default function LoginForm() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>)=>{
         e.preventDefault();
         try{
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(
-                    {
-                        email,
-                        password
-                    }),
-            })
-    
-            const data = await res.json();
-    
-            if(data.error){
-                setError(data.error);
+            const res = await Login(email, password);
+            if (res?.error){
+                setError(res.error.toString());
             }
         }
         catch(e){
